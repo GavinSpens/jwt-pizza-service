@@ -74,7 +74,7 @@ while true; do
   echo "Login hungry diner..." $( [ -z "$token" ] && echo "false" || echo "true" )
 
   items='{ "menuId": 1, "description": "Veggie", "price": 0.05 }'
-  for (( i=0; i < 21; i++ ))
+  for (( i=0; i < 5; i++ ))
   do items+=', { "menuId": 1, "description": "Veggie", "price": 0.05 }'
   done
   

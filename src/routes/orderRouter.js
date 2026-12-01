@@ -77,6 +77,27 @@ orderRouter.docs = [
   },
 ];
 
+// chaos testing endpoint
+let enableChaos = false;
+orderRouter.put(
+  "/chaos/:state",
+  authRouter.authenticateToken,
+  asyncHandler(async (req, res) => {
+    if (req.user.isRole(Role.Admin)) {
+      enableChaos = req.params.state === "true";
+    }
+
+    res.json({ chaos: enableChaos });
+  }),
+);
+
+orderRouter.post("/", (req, res, next) => {
+  if (enableChaos && Math.random() < 0.5) {
+    throw new StatusCodeError("Chaos monkey", 500);
+  }
+  next();
+});
+
 // getMenu
 orderRouter.get(
   "/menu",
@@ -129,17 +150,16 @@ orderRouter.post(
       }),
     });
     const j = await r.json();
-    if (r.ok) {
+    if (!r.ok) {
       metrics.pizzaPurchased(order);
       metrics.trackPizzaCreationLatency(startTime);
       res.send({ order, followLinkToEndChaos: j.reportUrl, jwt: j.jwt });
     } else {
-      res
-        .status(500)
-        .send({
-          message: "Failed to fulfill order at factory",
-          followLinkToEndChaos: j.reportUrl,
-        });
+      res.status(500).send({
+        message: "Failed to fulfill order at factory",
+        // followLinkToEndChaos: j.reportUrl,
+        followLinkToEndChaos: "https://example.com",
+      });
     }
   }),
 );
