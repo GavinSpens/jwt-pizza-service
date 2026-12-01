@@ -120,70 +120,70 @@ test("reject unauthenticated order lookup", async () => {
   expect(response.body.message).toBe("unauthorized");
 });
 
-// test("create an order and return the factory response", async () => {
-//   jest.spyOn(global, "fetch").mockResolvedValue({
-//     ok: true,
-//     json: async () => ({
-//       reportUrl: "https://factory.test/report",
-//       jwt: "factory-jwt",
-//     }),
-//   });
+test("create an order and return the factory response", async () => {
+  jest.spyOn(global, "fetch").mockResolvedValue({
+    ok: true,
+    json: async () => ({
+      reportUrl: "https://factory.test/report",
+      jwt: "factory-jwt",
+    }),
+  });
 
-//   const orderRequest = {
-//     franchiseId: franchise.id,
-//     storeId: store.id,
-//     items: [
-//       {
-//         menuId: menuItem.id,
-//         description: menuItem.title,
-//         price: menuItem.price,
-//       },
-//     ],
-//   };
-//   const response = await request(app)
-//     .post("/api/order")
-//     .set("Authorization", `Bearer ${dinerToken}`)
-//     .send(orderRequest);
+  const orderRequest = {
+    franchiseId: franchise.id,
+    storeId: store.id,
+    items: [
+      {
+        menuId: menuItem.id,
+        description: menuItem.title,
+        price: menuItem.price,
+      },
+    ],
+  };
+  const response = await request(app)
+    .post("/api/order")
+    .set("Authorization", `Bearer ${dinerToken}`)
+    .send(orderRequest);
 
-//   expect(response.status).toBe(200);
-//   expect(response.body).toMatchObject({
-//     order: { ...orderRequest, id: expect.any(Number) },
-//     followLinkToEndChaos: "https://factory.test/report",
-//     jwt: "factory-jwt",
-//   });
-//   expect(fetch).toHaveBeenCalledWith(
-//     expect.stringContaining("/api/order"),
-//     expect.objectContaining({ method: "POST" }),
-//   );
-// });
+  expect(response.status).toBe(200);
+  expect(response.body).toMatchObject({
+    order: { ...orderRequest, id: expect.any(Number) },
+    followLinkToEndChaos: "https://factory.test/report",
+    jwt: "factory-jwt",
+  });
+  expect(fetch).toHaveBeenCalledWith(
+    expect.stringContaining("/api/order"),
+    expect.objectContaining({ method: "POST" }),
+  );
+});
 
-// test("return an error when the factory rejects an order", async () => {
-//   jest.spyOn(global, "fetch").mockResolvedValue({
-//     ok: false,
-//     json: async () => ({ reportUrl: "https://factory.test/report" }),
-//   });
+test("return an error when the factory rejects an order", async () => {
+  jest.spyOn(global, "fetch").mockResolvedValue({
+    ok: false,
+    json: async () => ({ reportUrl: "https://factory.test/report" }),
+  });
 
-//   const response = await request(app)
-//     .post("/api/order")
-//     .set("Authorization", `Bearer ${dinerToken}`)
-//     .send({
-//       franchiseId: franchise.id,
-//       storeId: store.id,
-//       items: [
-//         {
-//           menuId: menuItem.id,
-//           description: menuItem.title,
-//           price: menuItem.price,
-//         },
-//       ],
-//     });
+  const response = await request(app)
+    .post("/api/order")
+    .set("Authorization", `Bearer ${dinerToken}`)
+    .send({
+      franchiseId: franchise.id,
+      storeId: store.id,
+      items: [
+        {
+          menuId: menuItem.id,
+          description: menuItem.title,
+          price: menuItem.price,
+        },
+      ],
+    });
 
-//   expect(response.status).toBe(500);
-//   expect(response.body).toEqual({
-//     message: "Failed to fulfill order at factory",
-//     followLinkToEndChaos: "https://factory.test/report",
-//   });
-// });
+  expect(response.status).toBe(500);
+  expect(response.body).toEqual({
+    message: "Failed to fulfill order at factory",
+    followLinkToEndChaos: "https://factory.test/report",
+  });
+});
 
 test("reject unauthenticated order creation", async () => {
   const response = await request(app).post("/api/order").send({
